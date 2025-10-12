@@ -1,0 +1,6 @@
+/* src/index.css */
+@layer base {
+  html, body, #root { height: 100%; }
+  /* Prevent global style interference */
+  #root * { text-align: inherit !important; float: none !important; }
+}
