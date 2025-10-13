@@ -23,6 +23,10 @@ Before running this application, ensure you have the following installed:
 
 
    npm install react-icons 
+
+   npm install -D tailwindcss postcss autoprefixer
+
+   npx tailwindcss init -p
    ```
 
 ## Running the Application
