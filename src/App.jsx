@@ -10,10 +10,11 @@ export default function App() {
     { id: 'img1', type: 'image', url: '', file: null, caption: 'Sample image (upload or paste URL)', align: 'center' },
     { id: 'p2', type: 'paragraph', html: '<p>Paragraph 2 continues the story.</p>', textAlign: 'justify', lineHeight: '1.75' },
     { id: 'gif1', type: 'gif', url: '', file: null, caption: 'Sample GIF', align: 'center' },
-    { id: 'aud1', type: 'audio', url: '', file: null, caption: 'Sample Audio', align: 'center' }
+    { id: 'aud1', type: 'audio', url: '', file: null, caption: 'Sample Audio', align: 'center' },
+    { id: 'scrollframes1', type: 'scrollframes', frames: [], height: 1500, preload: true }
   ]);
 
-  const [bgColor, setBgColor] = useState('#5679beff');
+  const [bgColor, setBgColor] = useState('#5679be');
 
   useEffect(() => {
     setBlocks(prev => prev.map(b => {
@@ -37,6 +38,10 @@ export default function App() {
     }
     if (['image', 'video', 'gif', 'audio'].includes(kind)) {
       Object.assign(base, { url: '', file: null, caption: '', align: 'center' });
+    }
+    if (kind === 'scrollframes') {
+      const nextIndex = blocks.filter(b => b.type === 'scrollframes').length + 1;
+      Object.assign(base, { frames: [], height: 1500, preload: true });
     }
     setBlocks([...blocks, base]);
   }
@@ -120,6 +125,9 @@ export default function App() {
             </button>
             <button onClick={() => addBlock('audio')} className="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition text-sm">
               + Audio
+            </button>
+            <button onClick={() => addBlock('scrollframes')} className="px-3 py-1 bg-orange-500 text-white rounded hover:bg-orange-600 transition text-sm">
+              + ScrollFrames
             </button>
           </div>
         </div>

@@ -143,5 +143,111 @@ export default function BlockEditor({ block, onChange }) {
     );
   }
 
+  // Editor for scroll-driven image sequence block
+  if (block.type === 'scrollframes') {
+    // update a single subframe
+    const updateFrame = (i, patch) => {
+      const updated = [...(block.frames || [])];
+      updated[i] = { ...updated[i], ...patch };
+      onChange({ frames: updated });
+    };
+
+    // Remove subframe
+    const removeFrame = (i) => {
+      const updated = [...(block.frames || [])];
+      updated.splice(i, 1);
+      onChange({ frames: updated });
+    };
+
+    // add a new frame
+    const addFrame = () => {
+      const updated = [...(block.frames || []), { image: '', text: '', file: null }];
+      onChange({ frames: updated });
+    };
+
+    return (
+      <div className="space-y-6">
+        {/* Each Scroll Frame */}
+        {(block.frames || []).map((frame, i) => (
+          <div key={i} className="border border-gray-300 rounded-xl p-4 space-y-3 bg-gray-50">
+            <div className="flex justify-between items-center">
+              <span className="font-medium text-gray-700">Frame #{i + 1}</span>
+              <button
+                onClick={() => removeFrame(i)}
+                className="px-2 py-1 bg-red-400 text-white rounded hover:bg-red-500 transition"
+              >
+                Delete
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Upload file (local)
+              </label>
+              <FileUploader accept="image/*" onSelect={(f) => {
+                const url = URL.createObjectURL(f);
+                updateFrame(i, { file: f, image: url });
+              }}/>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Or paste URL
+              </label>
+              <input
+                type="text"
+                value={frame.image || ''}
+                onChange={(e) => updateFrame(i, { image: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg bg-white"
+                placeholder="https://example.com/image.jpg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Overlay Text
+              </label>
+              <textarea
+                rows={2}
+                value={frame.text || ''}
+                onChange={(e) => updateFrame(i, { text: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg bg-white resize-vertical"
+                placeholder="Enter overlay text..."
+              />
+            </div>
+          </div>
+        ))}
+
+        <button
+          onClick={addFrame}
+          className="px-3 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition"
+        >
+          + Add Frame
+        </button>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Scroll Height (px)
+          </label>
+          <input
+            type="number"
+            value={block.height || 1500}
+            onChange={(e) => onChange({ height: parseInt(e.target.value, 10) })}
+            className="w-full p-2 border border-gray-300 rounded-lg bg-white"
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={block.preload ?? true}
+            onChange={(e) => onChange({ preload: e.target.checked })}
+          />
+          <span>Preload images</span>
+        </div>
+      </div>
+    );
+  }
+
   return null;
 }

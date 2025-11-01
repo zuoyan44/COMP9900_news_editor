@@ -8,6 +8,7 @@ import ImageBlock from './blocks/blocksImage';
 import VideoBlock from './blocks/blocksVideo';
 import GifBlock from './blocks/blocksGif';
 import AudioBlock from './blocks/blocksAudio';
+import ScrollFramesBlock from './blocks/ScrollFramesBlock';
 
 // Component responsible for rendering story content with animations
 export default function StoryRenderer({ data }) {
@@ -50,6 +51,17 @@ export default function StoryRenderer({ data }) {
               {block.type === 'video' && <VideoBlock {...block} alignLeft={block.align === 'left'} />}
               {block.type === 'gif' && <GifBlock {...block} alignLeft={block.align === 'left'} />}
               {block.type === 'audio' && <AudioBlock {...block} alignLeft={block.align === 'left'} />}
+            </div>
+          )}
+
+          {/* Render scrollframes block */}
+          {block.type === 'scrollframes' && (
+            <div className="my-0 w-screen relative left-1/2 right-1/2 -mx-[50vw]">
+              <ScrollFramesBlock
+                frames={block.frames || []}
+                height={block.height || 1000}
+                preload={block.preload ?? true}
+              />
             </div>
           )}
         </ParallaxBlock>

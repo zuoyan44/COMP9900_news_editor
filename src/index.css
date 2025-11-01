@@ -8,3 +8,9 @@
   /* Prevent global style interference */
   #root * { text-align: inherit !important; float: none !important; }
 }
+
+.scrollframes-container {
+  position: relative;
+  width: 100%;
+  perspective: 1000px;
+}
