@@ -43,6 +43,9 @@ export default function App() {
       const nextIndex = blocks.filter(b => b.type === 'scrollframes').length + 1;
       Object.assign(base, { frames: [], height: 1500, preload: true });
     }
+    if (kind === 'image-mosaic') {
+      Object.assign(base, { images: [], cols: { base: 2, lg: 3 }, gap: 'gap-4' });
+    }
     setBlocks([...blocks, base]);
   }
 
@@ -128,6 +131,9 @@ export default function App() {
             </button>
             <button onClick={() => addBlock('scrollframes')} className="px-3 py-1 bg-orange-500 text-white rounded hover:bg-orange-600 transition text-sm">
               + ScrollFrames
+            </button>
+            <button onClick={() => addBlock('image-mosaic')} className="px-3 py-1 bg-teal-500 text-white rounded hover:bg-teal-600 transition text-sm">
+              + Image Mosaic
             </button>
           </div>
         </div>

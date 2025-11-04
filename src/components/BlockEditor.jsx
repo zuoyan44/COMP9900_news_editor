@@ -143,6 +143,88 @@ export default function BlockEditor({ block, onChange }) {
     );
   }
 
+  // Editor for image mosaic (multi-image gallery)
+  if (block.type === 'image-mosaic') {
+    const images = block.images || [];
+
+    const handleMany = (files) => {
+      const urls = files.map(f => URL.createObjectURL(f));
+      onChange({ images: [...images, ...urls] });
+    };
+
+    const removeAt = (i) => {
+      const next = images.slice();
+      next.splice(i, 1);
+      onChange({ images: next });
+    };
+
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Upload images (local, multiple)
+          </label>
+          <FileUploader
+            accept="image/*"
+            multiple
+            onSelectMany={handleMany}
+            label="Select image"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Or paste URLs (comma-separated)</label>
+          <input
+            type="text"
+            value=""
+            onChange={(e) => {
+              const list = e.target.value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+              if (list.length) {
+                onChange({ images: [...images, ...list] });
+                e.target.value = '';
+              }
+            }}
+            className="w-full p-3 border border-gray-300 rounded-lg bg-white"
+            placeholder="https://example.com/a.jpg, https://example.com/b.jpg"
+          />
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          {images.map((src, i) => (
+            <div key={i} className="relative">
+              <img src={src} alt={`thumb-${i}`} className="w-full h-24 object-cover rounded" />
+              <button
+                onClick={() => removeAt(i)}
+                className="absolute top-1 right-1 bg-black/70 text-white text-xs px-2 py-0.5 rounded"
+              >
+                remove
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Max columns (up to 6) </label>
+            <input
+              type="number"
+              min={1}
+              value={block.cols?.base ?? 2}
+              onChange={(e) =>
+                onChange({ cols: { ...(block.cols || {}), base: parseInt(e.target.value, 10) || 1 } })
+              }
+              className="w-full p-2 border border-gray-300 rounded-lg bg-white"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+
   // Editor for scroll-driven image sequence block
   if (block.type === 'scrollframes') {
     // update a single subframe

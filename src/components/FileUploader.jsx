@@ -2,21 +2,42 @@
 import React from 'react';
 
 // Reusable file upload component
-export default function FileUploader({ accept = '*', onSelect }) {
-  // Handle file selection from user's device
+export default function FileUploader({
+  accept = '*',
+  multiple = false,
+  onSelect,
+  onSelectMany,
+  label = 'Select file'
+}) {
   function handleChange(e) {
-    const file = e.target.files && e.target.files[0];
-    if (file) onSelect(file);
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    if (multiple && onSelectMany) {
+      onSelectMany(files);
+    } else if (!multiple && onSelect) {
+      onSelect(files[0]);
+    }
+    e.target.value = '';
   }
-  
+
   return (
     <div className="flex items-center gap-3">
       <label className="cursor-pointer px-3 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition text-gray-700">
-        Select file
-        {/* Hidden file input that triggers when label is clicked */}
-        <input type="file" accept={accept} onChange={handleChange} className="hidden" />
+        {multiple ? `${label}s` : label}
+        <input
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          onChange={handleChange}
+          className="hidden"
+        />
       </label>
-      <span className="text-sm text-gray-500">(local files preview via objectURL)</span>
+      <span className="text-sm text-gray-500">
+        {multiple
+          ? '(multiple local files via objectURL)'
+          : '(local file preview via objectURL)'}
+      </span>
     </div>
   );
 }

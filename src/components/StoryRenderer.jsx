@@ -9,6 +9,7 @@ import VideoBlock from './blocks/blocksVideo';
 import GifBlock from './blocks/blocksGif';
 import AudioBlock from './blocks/blocksAudio';
 import ScrollFramesBlock from './blocks/ScrollFramesBlock';
+import ImageMosaicBlock from './blocks/ImageMosaicBlock';
 
 // Component responsible for rendering story content with animations
 export default function StoryRenderer({ data }) {
@@ -64,6 +65,18 @@ export default function StoryRenderer({ data }) {
               />
             </div>
           )}
+
+          {/* Render image mosaic (multi-image gallery) */}
+          {block.type === 'image-mosaic' && (
+            <div className="my-12 mx-auto w-full max-w-[1000px]">
+              <ImageMosaicBlock
+                images={block.images || []}
+                cols={block.cols || { base: 2, lg: 3 }}
+                gap={block.gap || 'gap-4'}
+              />
+            </div>
+          )}
+
         </ParallaxBlock>
       ))}
       
