@@ -71,6 +71,7 @@ export default function StoryRenderer({ data }) {
             <div className="my-12 mx-auto w-full max-w-[1000px]">
               <ImageMosaicBlock
                 images={block.images || []}
+                captions={block.captions}
                 cols={block.cols || { base: 2, lg: 3 }}
                 gap={block.gap || 'gap-4'}
               />

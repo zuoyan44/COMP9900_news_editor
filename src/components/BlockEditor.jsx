@@ -144,22 +144,39 @@ export default function BlockEditor({ block, onChange }) {
   }
 
   // Editor for image mosaic (multi-image gallery)
+  // Editor for image mosaic (multi-image gallery with captions)
+// Editor for image mosaic (multi-image gallery with per-image captions)
   if (block.type === 'image-mosaic') {
     const images = block.images || [];
+    const captions = block.captions || [];
 
+  // Handle multiple file uploads
     const handleMany = (files) => {
-      const urls = files.map(f => URL.createObjectURL(f));
-      onChange({ images: [...images, ...urls] });
+      const urls = files.map((f) => URL.createObjectURL(f));
+      const newCaptions = [...captions];
+      urls.forEach(() => newCaptions.push(''));
+      onChange({ images: [...images, ...urls], captions: newCaptions });
     };
 
-    const removeAt = (i) => {
-      const next = images.slice();
-      next.splice(i, 1);
-      onChange({ images: next });
+  // Remove a specific image and its caption
+      const removeAt = (i) => {
+      const nextImages = images.slice();
+      const nextCaptions = captions.slice();
+      nextImages.splice(i, 1);
+      nextCaptions.splice(i, 1);
+      onChange({ images: nextImages, captions: nextCaptions });
+    };
+
+
+    const updateCaption = (i, text) => {
+      const next = [...captions];
+      next[i] = text;
+      onChange({ captions: next });
     };
 
     return (
       <div className="space-y-4">
+        {/* Upload multiple images */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Upload images (local, multiple)
@@ -168,53 +185,87 @@ export default function BlockEditor({ block, onChange }) {
             accept="image/*"
             multiple
             onSelectMany={handleMany}
-            label="Select image"
+            label="Select images"
           />
         </div>
 
+        {/* Paste URLs manually */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Or paste URLs (comma-separated)</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Or paste URLs (comma-separated)
+          </label>
           <input
             type="text"
             value=""
             onChange={(e) => {
               const list = e.target.value
                 .split(',')
-                .map(s => s.trim())
+                .map((s) => s.trim())
                 .filter(Boolean);
               if (list.length) {
-                onChange({ images: [...images, ...list] });
+                const newCaptions = [...captions];
+                list.forEach(() => newCaptions.push(''));
+                onChange({
+                  images: [...images, ...list],
+                  captions: newCaptions,
+                });
                 e.target.value = '';
-              }
-            }}
+                }
+              }}
             className="w-full p-3 border border-gray-300 rounded-lg bg-white"
             placeholder="https://example.com/a.jpg, https://example.com/b.jpg"
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          {images.map((src, i) => (
-            <div key={i} className="relative">
-              <img src={src} alt={`thumb-${i}`} className="w-full h-24 object-cover rounded" />
-              <button
-                onClick={() => removeAt(i)}
-                className="absolute top-1 right-1 bg-black/70 text-white text-xs px-2 py-0.5 rounded"
+        {/* Thumbnails + caption inputs */}
+        <div className="space-y-3">
+          <h4 className="font-semibold text-gray-700">Images & Captions</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {images.map((src, i) => (
+              <div
+                key={i}
+                className="relative border border-gray-300 rounded-lg p-2 bg-gray-50"
               >
-                remove
-              </button>
-            </div>
-          ))}
+                <img
+                  src={src}
+                  alt={`thumb-${i}`}
+                  className="w-full h-32 object-cover rounded mb-2"
+                />
+                <input
+                  type="text"
+                  value={captions[i] || ''}
+                  onChange={(e) => updateCaption(i, e.target.value)}
+                  placeholder={`Caption for image ${i + 1}`}
+                  className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                />
+                <button
+                  onClick={() => removeAt(i)}
+                  className="absolute top-1 right-1 bg-black/70 text-white text-xs px-2 py-0.5 rounded"
+                >
+                  remove
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
 
+        {/* Column count setting */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Max columns (up to 6) </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Max columns (up to 6)
+            </label>
             <input
               type="number"
               min={1}
               value={block.cols?.base ?? 2}
               onChange={(e) =>
-                onChange({ cols: { ...(block.cols || {}), base: parseInt(e.target.value, 10) || 1 } })
+                onChange({
+                  cols: {
+                    ...(block.cols || {}),
+                    base: parseInt(e.target.value, 10) || 1,
+                  },
+                })
               }
               className="w-full p-2 border border-gray-300 rounded-lg bg-white"
             />
@@ -223,6 +274,8 @@ export default function BlockEditor({ block, onChange }) {
       </div>
     );
   }
+
+
 
 
   // Editor for scroll-driven image sequence block

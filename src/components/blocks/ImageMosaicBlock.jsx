@@ -19,8 +19,8 @@ export default function ImageMosaicBlock({
 
   const clamp = (n) => Math.max(1, Math.min(6, parseInt(n || 0, 10) || 1));
   const baseCols = clamp(cols.base ?? 2);
-  const mdCols = cols.md != null ? clamp(cols.md) : null;
-  const lgCols = cols.lg != null ? clamp(cols.lg) : null;
+  const mdCols   = cols.md != null ? clamp(cols.md) : null;
+  const lgCols   = cols.lg != null ? clamp(cols.lg) : null;
 
   const toGridCols = (n) => {
     switch (n) {
@@ -34,8 +34,8 @@ export default function ImageMosaicBlock({
   };
 
   const baseClass = toGridCols(baseCols);
-  const mdClass = mdCols ? `md:${toGridCols(mdCols)}` : '';
-  const lgClass = lgCols ? `lg:${toGridCols(lgCols)}` : '';
+  const mdClass   = mdCols ? `md:${toGridCols(mdCols)}` : '';
+  const lgClass   = lgCols ? `lg:${toGridCols(lgCols)}` : '';
 
   return (
     <div className={`w-full mx-auto ${gap}`}>
@@ -43,20 +43,32 @@ export default function ImageMosaicBlock({
         {images.map((src, i) => (
           <figure
             key={i}
-            className={`relative w-full overflow-hidden ${rounded} bg-black`}
+            className={`relative group w-full overflow-hidden ${rounded} bg-black`}
           >
             <img
               src={src}
               alt={captions?.[i] ? captions[i] : `image-${i}`}
-              className="w-full h-full object-cover block"
+              className="w-full h-full object-cover block transition-transform duration-300 group-hover:scale-[1.02]"
               style={{ aspectRatio: aspect }}
               loading="lazy"
               draggable={false}
             />
+
             {captions?.[i] && (
-              <figcaption className="absolute bottom-2 left-2 right-2 bg-black/60 text-white text-sm px-2 py-1 rounded">
-                {captions[i]}
-              </figcaption>
+              <div
+                className="
+                  pointer-events-none
+                  absolute inset-0
+                  opacity-0 group-hover:opacity-100
+                  transition-opacity duration-200
+                  bg-gradient-to-t from-black/70 via-black/0 to-black/0
+                  flex items-end
+                "
+              >
+                <div className="text-white text-sm px-3 py-2 m-2 rounded bg-black/60">
+                  {captions[i]}
+                </div>
+              </div>
             )}
           </figure>
         ))}
