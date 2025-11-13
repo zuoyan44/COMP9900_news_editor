@@ -4,26 +4,58 @@ import StoryRenderer from './components/StoryRenderer';
 
 export default function App() {
   /* ---------------- Data ---------------- */
-  const [blocks, setBlocks] = useState([
-    { id: 't1', type: 'title', size: 'h1', text: 'Tunnel Creek — Snow-Fall v2', align: 'center', color: '#000', bold: true, fontFamily: '' },
-    { id: 'p1', type: 'paragraph', html: '<p>Paragraph 1: This is sample text.</p>', textAlign: 'justify', lineHeight: '1.75' },
-    { id: 'img1', type: 'image', url: '', file: null, caption: 'Sample image (upload or paste URL)', align: 'center' },
-    { id: 'p2', type: 'paragraph', html: '<p>Paragraph 2 continues the story.</p>', textAlign: 'justify', lineHeight: '1.75' },
-    { id: 'gif1', type: 'gif', url: '', file: null, caption: 'Sample GIF', align: 'center' },
-    { id: 'aud1', type: 'audio', url: '', file: null, caption: 'Sample Audio', align: 'center' },
-    { id: 'scrollframes1', type: 'scrollframes', frames: [], height: 1500, preload: true }
-  ]);
+  // const [blocks, setBlocks] = useState([
+  //   { id: 't1', type: 'title', size: 'h1', text: 'Tunnel Creek — Snow-Fall v2', align: 'center', color: '#000', bold: true, fontFamily: '' },
+  //   { id: 'p1', type: 'paragraph', html: '<p>Paragraph 1: This is sample text.</p>', textAlign: 'justify', lineHeight: '1.75' },
+  //   { id: 'img1', type: 'image', url: '', file: null, caption: 'Sample image (upload or paste URL)', align: 'center' },
+  //   { id: 'p2', type: 'paragraph', html: '<p>Paragraph 2 continues the story.</p>', textAlign: 'justify', lineHeight: '1.75' },
+  //   { id: 'gif1', type: 'gif', url: '', file: null, caption: 'Sample GIF', align: 'center' },
+  //   { id: 'aud1', type: 'audio', url: '', file: null, caption: 'Sample Audio', align: 'center' },
+  //   { id: 'scrollframes1', type: 'scrollframes', frames: [], height: 1500, preload: true }
+  // ]);
+   //Load from localStorage first, otherwise use default content
+    const [blocks, setBlocks] = useState(() => {
+    const saved = localStorage.getItem('storyBlocks');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {
+        console.warn('Cannot parse saved storyBlocks');
+      }
+    }
+    // fallback 
+    return [
+      { id: 't1', type: 'title', size: 'h1', text: 'Tunnel Creek — Snow-Fall v2', align: 'center', color: '#000', bold: true, fontFamily: '' },
+      { id: 'p1', type: 'paragraph', html: '<p>Paragraph 1: This is sample text.</p>', textAlign: 'justify', lineHeight: '1.75' },
+      { id: 'img1', type: 'image', url: '', file: null, caption: 'Sample image (upload or paste URL)', align: 'center' },
+      { id: 'p2', type: 'paragraph', html: '<p>Paragraph 2 continues the story.</p>', textAlign: 'justify', lineHeight: '1.75' },
+      { id: 'gif1', type: 'gif', url: '', file: null, caption: 'Sample GIF', align: 'center' },
+      { id: 'aud1', type: 'audio', url: '', file: null, caption: 'Sample Audio', align: 'center' },
+      { id: 'scrollframes1', type: 'scrollframes', frames: [], height: 1500, preload: true }
+    ];
+  });
+
 
   const [bgColor, setBgColor] = useState('#5679be');
 
+   /*  Auto-save blocks to localStorage whenever they change */
   useEffect(() => {
-    setBlocks(prev => prev.map(b => {
-      if (b.type === 'title' && !b.color)
-        return { ...b, color: '#000', bold: false, fontFamily: '', align: 'left' };
-      if (b.type === 'paragraph' && !b.html)
-        return { ...b, html: b.text ? `<p>${b.text}</p>` : '<p>New paragraph</p>', lineHeight: '1.75', textAlign: b.align || 'justify' };
-      return b;
-    }));
+    localStorage.setItem('storyBlocks', JSON.stringify(blocks));
+  }, [blocks]);
+
+   /* Only initialize default formatting if no saved data exists */
+  useEffect(() => {
+    const hasSaved = localStorage.getItem('storyBlocks');
+    if (!hasSaved) {
+      setBlocks(prev => prev.map(b => {
+        if (b.type === 'title' && !b.color)
+          return { ...b, color: '#000', bold: false, fontFamily: '', align: 'left' };
+        if (b.type === 'paragraph' && !b.html)
+          return { ...b, html: b.text ? `<p>${b.text}</p>` : '<p>New paragraph</p>', lineHeight: '1.75', textAlign: b.align || 'justify' };
+        return b;
+      }));
+    }
   }, []);
 
   /* ---------------- Block Manipulation ---------------- */
@@ -153,6 +185,29 @@ export default function App() {
             className="w-full px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition"
           >
             Export JSON
+          </button>
+        </div>
+        {/* add LocalStorage button */}
+        <div className="mb-6 space-y-2">
+          <button
+            onClick={() => {
+              localStorage.setItem('storyBlocks', JSON.stringify(blocks));
+              alert(' Saved successfully!');
+            }}
+            className="w-full px-4 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition"
+          >
+            Save
+          </button>
+
+          <button
+            onClick={() => {
+              localStorage.removeItem('storyBlocks');
+              setBlocks([]);
+              alert(' Clear successfully!');
+            }}
+            className="w-full px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
+          >
+            Clear
           </button>
         </div>
 
