@@ -41,12 +41,14 @@ export default function App() {
     }
     if (kind === 'scrollframes') {
       const nextIndex = blocks.filter(b => b.type === 'scrollframes').length + 1;
-      Object.assign(base, { frames: [], height: 1500, preload: true });
+      Object.assign(base, { frames: [], height: 1500, preload: true, name: `scrollframes-${nextIndex}` });
     }
+
     if (kind === 'image-mosaic') {
       Object.assign(base, { images: [], cols: { base: 2, lg: 3 }, gap: 'gap-4' });
     }
-    setBlocks([...blocks, base]);
+
+    setBlocks(prev => [...prev, base]);
   }
 
   function updateBlock(index, patch, replaceAll = false) {
@@ -54,15 +56,39 @@ export default function App() {
       setBlocks(patch.blocks);
       return;
     }
-    const copy = [...blocks];
-    copy[index] = { ...copy[index], ...patch };
-    setBlocks(copy);
+    setBlocks(prev => {
+      const copy = [...prev];
+      copy[index] = { ...copy[index], ...patch };
+      return copy;
+    });
   }
 
   function removeBlock(index) {
-    const copy = [...blocks];
-    copy.splice(index, 1);
-    setBlocks(copy);
+    setBlocks(prev => {
+      const copy = [...prev];
+      copy.splice(index, 1);
+      return copy;
+    });
+  }
+
+  function moveBlockUp(index) {
+    if (index === 0) return;
+    setBlocks(prev => {
+      const copy = [...prev];
+      const [item] = copy.splice(index, 1);
+      copy.splice(index - 1, 0, item);
+      return copy;
+    });
+  }
+
+  function moveBlockDown(index) {
+    setBlocks(prev => {
+      if (index >= prev.length - 1) return prev;
+      const copy = [...prev];
+      const [item] = copy.splice(index, 1);
+      copy.splice(index + 1, 0, item);
+      return copy;
+    });
   }
 
   /* ---------------- Render ---------------- */
@@ -75,6 +101,8 @@ export default function App() {
           blocks={blocks}
           onUpdateBlock={updateBlock}
           onRemoveBlock={removeBlock}
+          onMoveUp={moveBlockUp}
+          onMoveDown={moveBlockDown}
         />
       </div>
 
