@@ -11,7 +11,7 @@ export default function App() {
     { id: 'p2', type: 'paragraph', html: '<p>Paragraph 2 continues the story.</p>', textAlign: 'justify', lineHeight: '1.75' },
     { id: 'gif1', type: 'gif', url: '', file: null, caption: 'Sample GIF', align: 'center' },
     { id: 'aud1', type: 'audio', url: '', file: null, caption: 'Sample Audio', align: 'center' },
-    { id: 'scrollframes1', type: 'scrollframes', frames: [], height: 1500, preload: true }
+    { id: 'scrollframes1', type: 'scrollframes', frames: [], height: 700, preload: true }
   ]);
 
   const [bgColor, setBgColor] = useState('#5679be');
@@ -43,7 +43,10 @@ export default function App() {
       const nextIndex = blocks.filter(b => b.type === 'scrollframes').length + 1;
       Object.assign(base, { frames: [], height: 1500, preload: true, name: `scrollframes-${nextIndex}` });
     }
-
+    if (kind === 'scrollframes2') {
+      const nextIndex = blocks.filter(b => b.type === 'scrollframes2').length + 1;
+      Object.assign(base, { frames: [], height: 600, preload: true, name: `scrollframes2-${nextIndex}` });
+    }
     if (kind === 'image-mosaic') {
       Object.assign(base, { images: [], cols: { base: 2, lg: 3 }, gap: 'gap-4' });
     }
@@ -109,7 +112,7 @@ export default function App() {
       {/* preview */}
       <div className="flex-1 p-6 overflow-y-auto" style={{ backgroundColor: bgColor }}>
         <h2 className="text-xl font-semibold text-gray-800 mb-4">Preview</h2>
-        <div className="max-w-3xl mx-auto">
+        <div className="preview-wrapper">
           <StoryRenderer data={blocks} />
         </div>
       </div>
@@ -159,6 +162,9 @@ export default function App() {
             </button>
             <button onClick={() => addBlock('scrollframes')} className="px-3 py-1 bg-orange-500 text-white rounded hover:bg-orange-600 transition text-sm">
               + ScrollFrames
+            </button>
+            <button onClick={() => addBlock('scrollframes2')} className="px-3 py-1 bg-orange-700 text-white rounded hover:bg-orange-800 transition text-sm">
+              + ScrollFrames2
             </button>
             <button onClick={() => addBlock('image-mosaic')} className="px-3 py-1 bg-teal-500 text-white rounded hover:bg-teal-600 transition text-sm">
               + Image Mosaic

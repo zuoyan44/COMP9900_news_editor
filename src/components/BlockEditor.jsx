@@ -275,9 +275,6 @@ export default function BlockEditor({ block, onChange }) {
     );
   }
 
-
-
-
   // Editor for scroll-driven image sequence block
   if (block.type === 'scrollframes') {
     // update a single subframe
@@ -372,6 +369,91 @@ export default function BlockEditor({ block, onChange }) {
           />
         </div>
 
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={block.preload ?? true}
+            onChange={(e) => onChange({ preload: e.target.checked })}
+          />
+          <span>Preload images</span>
+        </div>
+      </div>
+    );
+  }
+  // Editor for scrollframes2 — fixed 2 frames
+  if (block.type === 'scrollframes2') {
+    // update one frame
+    const updateFrame = (i, patch) => {
+      const updated = [...(block.frames || [])];
+      updated[i] = { ...updated[i], ...patch };
+      onChange({ frames: updated });
+    };
+
+    // Always ensure exactly 2 frames exist
+    const frames = block.frames?.length === 2
+      ? block.frames
+      : [{ image: '', text: '', file: null }, { image: '', text: '', file: null }];
+
+    return (
+      <div className="space-y-6">
+        {frames.map((frame, i) => (
+          <div key={i} className="border border-gray-300 rounded-xl p-4 space-y-3 bg-gray-50">
+            <div className="flex justify-between items-center">
+              <span className="font-medium text-gray-700">
+                Frame #{i + 1}
+              </span>
+            </div>
+
+            {/* Upload local file */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Upload file (local)
+              </label>
+              <FileUploader
+                accept="image/*"
+                onSelect={(file) => {
+                  const url = URL.createObjectURL(file);
+                  updateFrame(i, { file, image: url });
+                }}
+              />
+            </div>
+
+            {/* Paste URL */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Or paste URL
+              </label>
+              <input
+                type="text"
+                value={frame.image || ''}
+                onChange={(e) => updateFrame(i, { image: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg bg-white"
+                placeholder="https://example.com/image.jpg"
+              />
+            </div>
+
+            {/* Overlay text */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Overlay Text
+              </label>
+              <textarea
+                rows={2}
+                value={frame.text || ''}
+                onChange={(e) => updateFrame(i, { text: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg bg-white resize-vertical"
+                placeholder="Enter overlay text..."
+              />
+            </div>
+          </div>
+        ))}
+
+        {/* No add/delete buttons for ScrollFrames2 */}
+        <div className="text-gray-500 text-sm italic">
+          (ScrollFrames2 supports exactly two frames.)
+        </div>
+
+        {/* Preload toggle */}
         <div className="flex items-center gap-2">
           <input
             type="checkbox"

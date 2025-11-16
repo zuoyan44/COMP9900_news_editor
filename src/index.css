@@ -9,8 +9,27 @@
   #root * { text-align: inherit !important; float: none !important; }
 }
 
+.story-page {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 48px);
+  box-sizing: border-box;
+  background: var(--preview-bg);
+  /*position: relative;*/
+}
+
 .scrollframes-container {
-  position: relative;
+  max-width: 100%;
+  margin: 0 auto;
+}
+/*.scrollframes-bleed {
+  margin-left: calc(-1 * clamp(16px, 4vw, 48px));
+  margin-right: calc(-1 * clamp(16px, 4vw, 48px));
+}*/
+
+.preview-wrapper {
   width: 100%;
-  perspective: 1000px;
+  display: flex;
+  justify-content: center;  /* center the story-page */
+  align-items: flex-start;
 }

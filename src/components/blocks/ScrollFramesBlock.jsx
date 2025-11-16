@@ -1,16 +1,12 @@
 // src/components/blocks/ScrollFramesBlock.jsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 
-/**
- * ScrollFramesBlock
- * Renders a series of full-width image frames that fade in/out as user scrolls.
- * Each frame may contain overlay text.
- */
-export default function ScrollFramesBlock({ frames = [], height = 1500, preload = true }) {
+export default function ScrollFramesBlock({ frames = [], preload = true }) {
   const containerRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [imgHeight, setImgHeight] = useState(400);
 
-  // Preload all images for smoother transitions
+  // preload images
   useEffect(() => {
     if (preload) {
       frames.forEach((f) => {
@@ -20,68 +16,89 @@ export default function ScrollFramesBlock({ frames = [], height = 1500, preload 
     }
   }, [frames, preload]);
 
-  // Scroll listener to switch active frame smoothly
+  // compute image height on load + resize
+  useEffect(() => {
+    if (!frames[0]) return;
+
+    const compute = () => {
+      if (!containerRef.current) return;
+
+      const img = new Image();
+      img.src = frames[0].image;
+
+      img.onload = () => {
+        const ratio = img.height / img.width;     // maintain correct aspect ratio
+        const w = containerRef.current.offsetWidth;
+        setImgHeight(w * ratio);                  // update height dynamically
+      };
+    };
+
+    compute();                                    // initial calculation
+    window.addEventListener("resize", compute);   // recalc on window resize
+
+    return () => window.removeEventListener("resize", compute);
+  }, [frames]);
+
+  // scroll progress
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     function handleScroll() {
       const rect = container.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const total = frames.length;
-      if (total === 0) return;
+      const scrollTop = -rect.top;
+      const scrollRange = rect.height - window.innerHeight;
 
-      // Calculate the current scroll ratio
-      const progress = Math.min(
-        Math.max(0, viewportHeight - rect.top),
-        rect.height + viewportHeight
-      );
-      //const progress = Math.min(Math.max(0, viewHeight - rect.top), rect.height + viewHeight);
-      const ratio = progress / (rect.height + viewportHeight);
-      const index = Math.floor(ratio * total);
-      setActiveIndex(Math.min(index, total - 1));
+      const p = Math.min(Math.max(scrollTop / scrollRange, 0), 1);
+      setProgress(p);
     }
 
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [frames]);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-  if (!frames.length)
-    return <div className="text-center text-gray-400 my-10">(empty scrollframes block)</div>;
+  if (!frames.length) return null;
+
+  const total = frames.length;
+  const current = progress * (total - 1);
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-screen h-[150vh] overflow-hidden"
-      style={{ height: `${height}px` }}
-    >
-      {frames.map((frame, i) => (
-        <div
-          key={i}
-          className={`absolute inset-0 transition-opacity duration-[1500ms] ease-in-out ${
-            i === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
-          }`}
-        >
-          <div className="w-screen bg-black flex justify-center items-center overflow-hidden">
+    <div ref={containerRef} className="w-full my-6">
+      {frames.map((frame, i) => {
+        // smooth crossfade
+        const opacity = Math.max(1 - Math.abs(current - i), 0);
+
+        return (
+          <div
+            key={i}
+            className="relative w-full mb-4 transition-opacity duration-300"
+            style={{
+              opacity,
+              height: imgHeight,
+            }}
+          >
+            {/* IMAGE */}
             <img
               src={frame.image}
-              alt={`frame-${i}`}
-              className="w-full h-auto object-center"
-              style={{
-                maxWidth: '100vw',
-                height: 'auto',
-                objectFit: 'contain',
-              }}
+              className="w-full h-full object-cover"
+              alt=""
             />
+
+            {/* CENTERED TEXT */}
+            {frame.text && (
+              <div
+                className="
+                  absolute top-1/2 left-1/2
+                  -translate-x-1/2 -translate-y-1/2
+                  bg-black/60 text-white px-6 py-3 rounded-lg shadow-lg
+                "
+              >
+                {frame.text}
+              </div>
+            )}
           </div>
-          {frame.text && (
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 bg-black/60 text-white px-8 py-4 rounded-lg max-w-[70%] text-center text-lg leading-relaxed shadow-lg">
-              {frame.text}
-            </div>
-          )}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

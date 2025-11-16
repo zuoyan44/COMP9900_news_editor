@@ -10,11 +10,12 @@ import GifBlock from './blocks/blocksGif';
 import AudioBlock from './blocks/blocksAudio';
 import ScrollFramesBlock from './blocks/ScrollFramesBlock';
 import ImageMosaicBlock from './blocks/ImageMosaicBlock';
+import ScrollFrames2Block from './blocks/ScrollFrames2Block';
 
 // Component responsible for rendering story content with animations
 export default function StoryRenderer({ data }) {
   return (
-    <div className="font-serif">
+    <div className="story-page font-serif">
       {/* Map through each block and render appropriate component */}
       {data.map((block, index) => (
         <ParallaxBlock key={block.id} index={index}>
@@ -43,7 +44,7 @@ export default function StoryRenderer({ data }) {
           {/* Render media blocks (image/video/GIF/audio) */}
           {['image', 'video', 'gif', 'audio'].includes(block.type) && (
             <div className={`
-              my-12
+              my-4
               ${block.align === 'left' ? 'float-left mr-8 mb-6 w-1/2 max-w-[350px]' :
                 block.align === 'right' ? 'float-right ml-8 mb-6 w-1/2 max-w-[350px]' :
                 'mx-auto w-full max-w-[700px]'}
@@ -57,10 +58,21 @@ export default function StoryRenderer({ data }) {
 
           {/* Render scrollframes block */}
           {block.type === 'scrollframes' && (
-            <div className="my-0 w-screen relative left-1/2 right-1/2 -mx-[50vw]">
+            <div className="my-10 w-full">
               <ScrollFramesBlock
                 frames={block.frames || []}
-                height={block.height || 1000}
+                //height={block.height || 400}
+                preload={block.preload ?? true}
+              />
+            </div>
+          )}
+
+          {/* Render scrollframes2 block */}
+          {block.type === 'scrollframes2' && (
+            <div className="my-10 w-full">
+              <ScrollFrames2Block
+                frames={block.frames || []}
+                height={block.height || 600}
                 preload={block.preload ?? true}
               />
             </div>
