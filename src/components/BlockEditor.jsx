@@ -58,6 +58,8 @@ export default function BlockEditor({ block, onChange }) {
   if (block.type === 'paragraph') {
     return (
       <div className="space-y-4">
+
+        {/* Alignment */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Alignment</label>
           <select
@@ -71,17 +73,100 @@ export default function BlockEditor({ block, onChange }) {
             <option value="right">Right</option>
           </select>
         </div>
-        
+
+        {/* Font Family */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Font Family</label>
+          <select
+            value={block.fontFamily || 'serif'}
+            onChange={(e) => onChange({ fontFamily: e.target.value })}
+            className="w-full p-2 border border-gray-300 rounded-lg bg-white"
+          >
+            <option value="serif">Serif (Traditional)</option>
+            <option value="sans-serif">Sans-serif (Modern)</option>
+            <option value="monospace">Monospace (Code)</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="Helvetica, sans-serif">Helvetica</option>
+          </select>
+        </div>
+
+        {/* Font Size */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Font Size: {block.fontSize || 16}px
+          </label>
+          <input
+            type="range"
+            min="12"
+            max="32"
+            value={block.fontSize || 16}
+            onChange={(e) => onChange({ fontSize: parseInt(e.target.value) })}
+            className="w-full"
+          />
+        </div>
+
+        {/* Text Color */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
+          <input
+            type="color"
+            value={block.color || '#000000'}
+            onChange={(e) => onChange({ color: e.target.value })}
+            className="w-full h-10 p-1 rounded-lg border border-gray-300 cursor-pointer"
+          />
+        </div>
+
+        {/* Font Weight */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Font Weight</label>
+          <select
+            value={block.fontWeight || 'normal'}
+            onChange={(e) => onChange({ fontWeight: e.target.value })}
+            className="w-full p-2 border border-gray-300 rounded-lg bg-white"
+          >
+            {['normal','bold','100','200','300','400','500','600','700','800','900'].map(w => (
+              <option key={w} value={w}>{w}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Decorations */}
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={block.underline || false}
+              onChange={(e) => onChange({ underline: e.target.checked })}
+              className="rounded border-gray-300"
+            />
+            <span className="text-sm font-medium text-gray-700">Underline</span>
+          </label>
+
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={block.italic || false}
+              onChange={(e) => onChange({ italic: e.target.checked })}
+              className="rounded border-gray-300"
+            />
+            <span className="text-sm font-medium text-gray-700">Italic</span>
+          </label>
+        </div>
+
+        {/* Text */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Paragraph Text</label>
-          <textarea 
-            rows={6} 
-            value={block.text || ''} 
-            onChange={(e) => onChange({ text: e.target.value })} 
-            className="w-full p-3 border border-gray-300 rounded-lg bg-white resize-vertical" 
+          <textarea
+            rows={6}
+            value={block.text || ''}
+            onChange={(e) => onChange({ text: e.target.value })}
+            className="w-full p-3 border border-gray-300 rounded-lg bg-white resize-vertical"
             placeholder="Enter paragraph text..."
           />
         </div>
+
       </div>
     );
   }

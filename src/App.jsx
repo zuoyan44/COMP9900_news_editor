@@ -5,7 +5,7 @@ import StoryRenderer from './components/StoryRenderer';
 export default function App() {
   /* ---------------- Data ---------------- */
   const [blocks, setBlocks] = useState([
-    { id: 't1', type: 'title', size: 'h1', text: 'Tunnel Creek — Snow-Fall v2', align: 'center', color: '#000', bold: true, fontFamily: '' },
+    { id: 't1', type: 'title', size: 'h1', text: 'Newsworthy Editor', align: 'center', color: '#000', bold: true, fontFamily: '' },
     { id: 'p1', type: 'paragraph', html: '<p>Paragraph 1: This is sample text.</p>', textAlign: 'justify', lineHeight: '1.75' },
     { id: 'img1', type: 'image', url: '', file: null, caption: 'Sample image (upload or paste URL)', align: 'center' },
     { id: 'p2', type: 'paragraph', html: '<p>Paragraph 2 continues the story.</p>', textAlign: 'justify', lineHeight: '1.75' },
@@ -14,7 +14,7 @@ export default function App() {
     { id: 'scrollframes1', type: 'scrollframes', frames: [], height: 700, preload: true }
   ]);
 
-  const [bgColor, setBgColor] = useState('#5679be');
+  const [bgColor, setBgColor] = useState('#e3eac6ff');
 
   useEffect(() => {
     setBlocks(prev => prev.map(b => {

@@ -1,17 +1,37 @@
 // src/components/blocks/ParagraphBlock.jsx
 import React from 'react';
 
-// Component for rendering paragraph blocks with different alignment options
-export default function ParagraphBlock({ text, alignLeft = false, align = 'justify' }) {
-  // Determine alignment class based on align prop
-  const alignmentClass = 
-    align === 'left' ? 'text-left' : 
-    align === 'right' ? 'text-right' : 
+export default function ParagraphBlock({
+  text,
+  align = 'justify',
+  fontSize = 16,
+  color = '#000000',
+  fontWeight = 'normal',
+  underline = false,
+  italic = false,
+  fontFamily = 'serif'
+}) {
+  const alignmentClass =
+    align === 'left' ? 'text-left' :
+    align === 'right' ? 'text-right' :
     align === 'center' ? 'text-center' :
-    'text-justify'; // NYTimes style justified alignment
+    'text-justify';
+
+  const textStyle = {
+    fontSize: `${fontSize}px`,
+    color,
+    fontWeight,
+    textDecoration: underline ? 'underline' : 'none',
+    fontStyle: italic ? 'italic' : 'normal',
+    fontFamily,
+    lineHeight: '1.75'
+  };
 
   return (
-    <p className={`font-serif text-lg leading-relaxed text-gray-800 mb-8 ${alignmentClass}`}>
+    <p
+      className={`leading-relaxed mb-8 ${alignmentClass}`}
+      style={textStyle}
+    >
       {text}
     </p>
   );
