@@ -1,16 +1,11 @@
 // tailwind.config.js
-module.exports = {
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-}
-// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
 export default {
   content: [
     "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{js,jsx,ts,tsx}",
+    "./editor/**/*.{js,jsx,ts,tsx}",
+    "./embed/**/*.{js,jsx,ts,tsx}"
   ],
   theme: {
     extend: {},
